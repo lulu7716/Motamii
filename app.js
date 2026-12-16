@@ -13,6 +13,9 @@ function message(text){authMessage.textContent=text}
 function setMode(mode){
   authMode=mode;document.getElementById('signInTab').classList.toggle('active',mode==='signin');
   document.getElementById('signUpTab').classList.toggle('active',mode==='signup');
+  document.getElementById('signInTab').setAttribute('aria-selected',String(mode==='signin'));
+  document.getElementById('signUpTab').setAttribute('aria-selected',String(mode==='signup'));
+  authForm.setAttribute('aria-labelledby',mode==='signin'?'signInTab':'signUpTab');
   document.getElementById('authTitle').textContent=mode==='signup'?'Créer ton compte':'Espace client';
   document.getElementById('authIntro').textContent=mode==='signup'?'Inscris-toi avec ton adresse e-mail.':'Connecte-toi pour retrouver ton espace MOTAMII.';
   document.getElementById('authSubmit').textContent=mode==='signup'?'Créer mon compte':'Se connecter';
