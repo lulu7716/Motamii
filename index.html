@@ -94,12 +94,17 @@ newPasswordForm.addEventListener('submit',async e=>{
   try{
     const {error}=await supabase.auth.updateUser({password});
     if(error)throw error;
-    recoveryMode=false;newPasswordForm.hidden=true;message('Mot de passe modifié. Tu peux maintenant te connecter.');setMode('signin');showSession(null)
+    recoveryMode=false;newPasswordForm.hidden=true;setMode('signin');
+    const {data:{session}}=await supabase.auth.getSession();showSession(session);
+    message('Mot de passe modifié avec succès.');
   }catch(error){message('Impossible de modifier le mot de passe. Vérifie les conditions et réessaie.')}
   finally{submit.disabled=false}
 });
 supabase.auth.onAuthStateChange((event,session)=>{
-  if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showSession(session);message('Choisis un nouveau mot de passe.')}
+  if(event==='PASSWORD_RECOVERY'){
+    recoveryMode=true;showSession(session);openDialog(modal);
+    message('Choisis un nouveau mot de passe.');document.getElementById('newPassword').focus();
+  }
   else if(!recoveryMode)showSession(session);
 });
 const {data:{session}}=await supabase.auth.getSession();showSession(session);
