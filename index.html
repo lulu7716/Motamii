@@ -74,23 +74,52 @@ authForm.addEventListener('submit',async e=>{
 document.getElementById('forgotPassword').onclick=async()=>{
   const email=document.getElementById('authEmail').value.trim();
   if(!email){message('Saisis ton adresse e-mail, puis réessaie.');document.getElementById('authEmail').focus();return}
-  message('Envoi du lien de réinitialisation…');
-  const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
-  message(error?error.message:'Si cette adresse possède un compte, un e-mail de réinitialisation vient d’être envoyé.');
+  const button=document.getElementById('forgotPassword');button.disabled=true;message('Envoi du lien de réinitialisation…');
+  try{
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin});
+    if(error)throw error;
+    message('Si cette adresse possède un compte, un e-mail de réinitialisation vient d’être envoyé.');
+  }catch(error){message('Impossible d’envoyer le lien pour le moment. Vérifie ta connexion et réessaie.')}
+  finally{button.disabled=false}
 };
-document.getElementById('signOut').onclick=async()=>{const {error}=await supabase.auth.signOut();message(error?error.message:'Tu es déconnecté.');showSession(null)};
+document.getElementById('signOut').onclick=async()=>{
+  const button=document.getElementById('signOut');button.disabled=true;
+  try{const {error}=await supabase.auth.signOut();if(error)throw error;message('Tu es déconnecté.');showSession(null)}
+  catch(error){message('La déconnexion n’a pas abouti. Réessaie.')}
+  finally{button.disabled=false}
+};
 newPasswordForm.addEventListener('submit',async e=>{
   e.preventDefault();const password=document.getElementById('newPassword').value;
-  const {error}=await supabase.auth.updateUser({password});
-  if(error){message(error.message);return}
-  recoveryMode=false;newPasswordForm.hidden=true;message('Mot de passe modifié. Tu peux maintenant te connecter.');setMode('signin');showSession(null)
+  const submit=newPasswordForm.querySelector('button[type="submit"]');submit.disabled=true;
+  try{
+    const {error}=await supabase.auth.updateUser({password});
+    if(error)throw error;
+    recoveryMode=false;newPasswordForm.hidden=true;message('Mot de passe modifié. Tu peux maintenant te connecter.');setMode('signin');showSession(null)
+  }catch(error){message('Impossible de modifier le mot de passe. Vérifie les conditions et réessaie.')}
+  finally{submit.disabled=false}
 });
 supabase.auth.onAuthStateChange((event,session)=>{
   if(event==='PASSWORD_RECOVERY'){recoveryMode=true;showSession(session);message('Choisis un nouveau mot de passe.')}
   else if(!recoveryMode)showSession(session);
 });
 const {data:{session}}=await supabase.auth.getSession();showSession(session);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(modal.classList.contains('show'))closeDialog(modal);if(gameModal.classList.contains('show'))closeDialog(gameModal);nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'} });
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if(modal.classList.contains('show'))closeDialog(modal);
+    if(gameModal.classList.contains('show'))closeDialog(gameModal);
+    nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰';
+    return;
+  }
+  if(e.key==='Tab'){
+    const activeDialog=modal.classList.contains('show')?modal:gameModal.classList.contains('show')?gameModal:null;
+    if(!activeDialog)return;
+    const focusable=[...activeDialog.querySelectorAll('button:not([disabled]):not([hidden]),input:not([disabled]):not([hidden]),a[href],select:not([disabled]),textarea:not([disabled])')].filter(el=>el.offsetParent!==null);
+    if(!focusable.length)return;
+    const first=focusable[0],last=focusable[focusable.length-1];
+    if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+    else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+});
 document.getElementById('year').textContent=new Date().getFullYear();
 </script>
 </body></html>
