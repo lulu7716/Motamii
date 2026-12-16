@@ -44,15 +44,15 @@ function showSession(session){
   newPasswordForm.hidden=!recoveryMode;
   if(connected)document.getElementById('signedInEmail').textContent=session.user.email||'Compte MOTAMII';
 }
-document.getElementById('open').onclick=()=>{openDialog(modal);nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'};
+document.getElementById('open').onclick=()=>{openDialog(modal);nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Ouvrir le menu');menuToggle.textContent='☰'};
 document.getElementById('close').onclick=()=>closeDialog(modal);
 modal.onclick=e=>{if(e.target===modal)closeDialog(modal)};
 document.getElementById('closeGame').onclick=()=>closeDialog(gameModal);
 gameModal.onclick=e=>{if(e.target===gameModal)closeDialog(gameModal)};
 
 
-menuToggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.textContent=open?'×':'☰'});
-nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰'}));
+menuToggle.addEventListener('click',()=>{const open=nav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Fermer le menu':'Ouvrir le menu');menuToggle.textContent=open?'×':'☰'});
+nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Ouvrir le menu');menuToggle.textContent='☰'}));
 document.getElementById('signInTab').onclick=()=>setMode('signin');
 document.getElementById('signUpTab').onclick=()=>setMode('signup');
 authForm.addEventListener('submit',async e=>{
@@ -112,7 +112,7 @@ document.addEventListener('keydown',e=>{
   if(e.key==='Escape'){
     if(modal.classList.contains('show'))closeDialog(modal);
     if(gameModal.classList.contains('show'))closeDialog(gameModal);
-    nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.textContent='☰';
+    nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Ouvrir le menu');menuToggle.textContent='☰';
     return;
   }
   if(e.key==='Tab'){
