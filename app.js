@@ -28,11 +28,26 @@ if (nav && menuToggle) {
     }
   });
 
+  // Close the menu when the user clicks or taps outside it.
+  document.addEventListener('pointerdown', (event) => {
+    const isOpen = menuToggle.getAttribute('aria-expanded') === 'true';
+    if (isOpen && !nav.contains(event.target) && !menuToggle.contains(event.target)) {
+      setMenuOpen(false);
+    }
+  });
+
   // Keep the mobile menu closed when returning to the desktop layout.
   const desktopLayout = window.matchMedia('(min-width: 761px)');
-  desktopLayout.addEventListener?.('change', (event) => {
+  const closeOnDesktop = (event) => {
     if (event.matches) setMenuOpen(false);
-  });
+  };
+
+  if (typeof desktopLayout.addEventListener === 'function') {
+    desktopLayout.addEventListener('change', closeOnDesktop);
+  } else if (typeof desktopLayout.addListener === 'function') {
+    // Compatibility with older Safari versions.
+    desktopLayout.addListener(closeOnDesktop);
+  }
 }
 
 if (year) {
