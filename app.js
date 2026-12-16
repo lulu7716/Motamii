@@ -15,6 +15,8 @@ function setMode(mode){
   document.getElementById('signUpTab').classList.toggle('active',mode==='signup');
   document.getElementById('signInTab').setAttribute('aria-selected',String(mode==='signin'));
   document.getElementById('signUpTab').setAttribute('aria-selected',String(mode==='signup'));
+  document.getElementById('signInTab').tabIndex=mode==='signin'?0:-1;
+  document.getElementById('signUpTab').tabIndex=mode==='signup'?0:-1;
   authForm.setAttribute('aria-labelledby',mode==='signin'?'signInTab':'signUpTab');
   document.getElementById('authTitle').textContent=mode==='signup'?'Créer ton compte':'Espace client';
   document.getElementById('authIntro').textContent=mode==='signup'?'Inscris-toi avec ton adresse e-mail.':'Connecte-toi pour retrouver ton espace MOTAMII.';
@@ -39,6 +41,18 @@ menuToggle.addEventListener('click',()=>{const open=nav.classList.toggle('open')
 nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{nav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');menuToggle.setAttribute('aria-label','Ouvrir le menu');menuToggle.textContent='☰'}));
 document.getElementById('signInTab').onclick=()=>setMode('signin');
 document.getElementById('signUpTab').onclick=()=>setMode('signup');
+const authTabs=[document.getElementById('signInTab'),document.getElementById('signUpTab')];
+document.querySelector('.auth-tabs').addEventListener('keydown',e=>{
+  const currentIndex=authTabs.indexOf(document.activeElement);
+  if(currentIndex<0)return;
+  let nextIndex=currentIndex;
+  if(e.key==='ArrowRight')nextIndex=(currentIndex+1)%authTabs.length;
+  else if(e.key==='ArrowLeft')nextIndex=(currentIndex-1+authTabs.length)%authTabs.length;
+  else if(e.key==='Home')nextIndex=0;
+  else if(e.key==='End')nextIndex=authTabs.length-1;
+  else return;
+  e.preventDefault();authTabs[nextIndex].focus();authTabs[nextIndex].click();
+});
 authForm.addEventListener('submit',async e=>{
   e.preventDefault();const email=document.getElementById('authEmail').value.trim(),password=document.getElementById('authPassword').value;
   const submit=document.getElementById('authSubmit');submit.disabled=true;message('Patiente un instant…');
